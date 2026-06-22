@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Agent 原生应用产品架构图</title>
+<style>
+  :root{
+    --bg:#f4f8ff;
+    --panel:#ffffff;
+    --panel2:#f3f7ff;
+    --blue:#1f5fe0;
+    --blue2:#3d82f5;
+    --blue3:#0b3aa0;
+    --accent:#00a3e0;
+    --line:#d6e3fb;
+    --txt:#0f2547;
+    --sub:#5b7095;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#e3eeff 0%,var(--bg) 55%);color:var(--txt);padding:36px 28px 48px;}
+  .canvas{max-width:1320px;margin:0 auto;}
+
+  /* Header */
+  .header{display:flex;align-items:center;gap:18px;margin-bottom:8px;}
+  .logo{width:60px;height:60px;border-radius:16px;background:linear-gradient(150deg,var(--blue2),var(--blue3));display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 8px 24px rgba(31,95,224,.30);}
+  .titlewrap h1{font-size:26px;letter-spacing:.3px;color:var(--blue3);line-height:1.3;}
+  .titlewrap .brand{color:var(--blue);font-weight:800;}
+  .titlewrap p{color:var(--sub);font-size:14px;margin-top:5px;letter-spacing:.5px;}
+  .topbadges{margin-left:auto;display:flex;gap:12px;}
+  .badge{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;text-align:center;box-shadow:0 4px 14px rgba(31,95,224,.08);}
+  .badge .num{font-size:20px;font-weight:800;color:var(--blue);}
+  .badge .lab{font-size:11px;color:var(--sub);margin-top:2px;}
+
+  .divider{height:2px;background:linear-gradient(90deg,transparent,var(--blue2),transparent);margin:18px 0 22px;border-radius:2px;}
+
+  /* highlight banner */
+  .hl{background:linear-gradient(120deg,#0b3aa0,#1f5fe0);border-radius:18px;padding:18px 22px;margin-bottom:16px;color:#fff;box-shadow:0 8px 24px rgba(31,95,224,.22);}
+  .hl-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .hl-top .star{font-size:22px;}
+  .hl-top .t{font-size:15.5px;font-weight:700;line-height:1.5;}
+  .hl-top .t em{color:#ffd86b;font-style:normal;font-weight:800;}
+  .hl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .hl-item{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px 14px;}
+  .hl-item .hn{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .hl-item .hd{font-size:11.5px;opacity:.9;margin-top:5px;line-height:1.55;}
+
+  /* Layer block */
+  .layer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;position:relative;box-shadow:0 6px 20px rgba(31,95,224,.07);}
+  .layer-tag{position:absolute;top:-11px;left:22px;background:linear-gradient(120deg,var(--blue),var(--blue2));color:#fff;font-size:12px;font-weight:700;padding:3px 14px;border-radius:20px;letter-spacing:1px;}
+  .layer-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+  .layer-head h2{font-size:18px;color:var(--blue3);}
+  .layer-head span{font-size:12px;color:var(--sub);}
+
+  /* four product columns */
+  .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .app{background:linear-gradient(160deg,#f6faff,#ffffff);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;display:flex;flex-direction:column;}
+  .app-top{background:linear-gradient(120deg,var(--blue3),var(--blue2));color:#fff;padding:12px 14px;display:flex;align-items:center;gap:9px;}
+  .app-top .ic{font-size:22px;}
+  .app-top .nm{font-size:15px;font-weight:800;}
+  .app-top .en{font-size:11px;opacity:.85;display:block;margin-top:1px;font-weight:400;}
+  .app-body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .feat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12.5px;color:var(--blue3);font-weight:600;display:flex;align-items:center;gap:8px;}
+  .feat .b{width:6px;height:6px;border-radius:50%;background:var(--blue2);flex-shrink:0;}
+  .feat.staff{background:linear-gradient(120deg,rgba(0,163,224,.12),rgba(61,130,245,.10));border:1px solid var(--accent);color:var(--blue);}
+
+  /* base capabilities */
+  .caps{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;}
+  .cap{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px 8px;text-align:center;}
+  .cap .ic{font-size:20px;}
+  .cap .cn{font-size:12.5px;font-weight:700;margin-top:6px;color:var(--blue3);}
+
+  /* foundation */
+  .foundation{background:linear-gradient(120deg,#eaf2ff,#f6faff);border:1px solid var(--blue2);}
+  .foundation .layer-tag{background:linear-gradient(120deg,var(--blue3),var(--accent));}
+  .baserow{display:flex;gap:14px;}
+  .base{flex:1;background:#fff;border:1px solid var(--blue2);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;}
+  .base .bic{width:50px;height:50px;border-radius:13px;background:linear-gradient(150deg,var(--blue2),var(--blue3));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+  .base h3{font-size:16px;color:var(--blue3);}
+  .base h3 b{color:var(--blue);}
+  .base p{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.6;}
+
+  .footer{margin-top:18px;text-align:center;color:#8fa3c4;font-size:12px;letter-spacing:.5px;}
+  .footer b{color:var(--blue);}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">🐻</div>
+    <div class="titlewrap">
+      <h1><span class="brand">Agent 原生应用</span>驱动的新一代人工智能<br>客服 · 营销 · 教育 · Chat BI 产品架构图</h1>
+      <p>红熊 AI · RedBear AI　|　Agent-Native Application Platform</p>
+    </div>
+    <div class="topbadges">
+      <div class="badge"><div class="num">4 大</div><div class="lab">原生应用</div></div>
+      <div class="badge"><div class="num">8 项</div><div class="lab">Agent 基础能力</div></div>
+      <div class="badge"><div class="num">2 大</div><div class="lab">自研核心基座</div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 核心应用亮点 -->
+  <div class="hl">
+    <div class="hl-top">
+      <span class="star">🌟</span>
+      <span class="t">基于红熊 AI 技术生态构建，<em>4 大 B 端应用实现超亿级收入</em> · 技术同源的 AI Native 原生应用</span>
+    </div>
+    <div class="hl-grid">
+      <div class="hl-item"><div class="hn">🧬 技术同源</div><div class="hd">同源于 MemoryBear + ModelBear 双核心基座</div></div>
+      <div class="hl-item"><div class="hn">📦 开箱即用</div><div class="hd">场景化 Agent 预置，部署即上线</div></div>
+      <div class="hl-item"><div class="hn">📈 量化效果</div><div class="hd">效果可度量、可归因、可优化</div></div>
+      <div class="hl-item"><div class="hn">🧩 灵活适配</div><div class="hd">跨行业、跨场景灵活配置与扩展</div></div>
+    </div>
+  </div>
+
+  <!-- Layer 1: 四大产品应用 -->
+  <div class="layer">
+    <span class="layer-tag">应用层 · Agent 原生应用</span>
+    <div class="layer-head"><h2>四大人工智能原生应用</h2><span>开箱即用 · 场景化 Agent</span></div>
+    <div class="apps">
+
+      <!-- 客服 -->
+      <div class="app">
+        <div class="app-top"><span class="ic">🎧</span><span><span class="nm">人工智能客服</span><span class="en">AI Customer Service</span></span></div>
+        <div class="app-body">
+          <div class="feat"><span class="b"></span>在线客服</div>
+          <div class="feat"><span class="b"></span>呼叫中心</div>
+          <div class="feat"><span class="b"></span>智能工单</div>
+          <div class="feat"><span class="b"></span>智能质检</div>
+          <div class="feat"><span class="b"></span>三方应用聚合</div>
+          <div class="feat staff">🤖 AI 客服员工</div>
+        </div>
+      </div>
+
+      <!-- 营销 -->
+      <div class="app">
+        <div class="app-top"><span class="ic">📣</span><span><span class="nm">人工智能营销</span><span class="en">AI Marketing</span></span></div>
+        <div class="app-body">
+          <div class="feat"><span class="b"></span>外呼营销</div>
+          <div class="feat"><span class="b"></span>内容营销</div>
+          <div class="feat"><span class="b"></span>社交媒体营销</div>
+          <div class="feat"><span class="b"></span>Agent 智能广告投放</div>
+          <div class="feat staff">🤖 AI 销售员工</div>
+        </div>
+      </div>
+
+      <!-- 教育 -->
+      <div class="app">
+        <div class="app-top"><span class="ic">🎓</span><span><span class="nm">人工智能教育</span><span class="en">AI Education</span></span></div>
+        <div class="app-body">
+          <div class="feat"><span class="b"></span>在线学习</div>
+          <div class="feat"><span class="b"></span>智能作业</div>
+          <div class="feat"><span class="b"></span>课程中心</div>
+          <div class="feat staff">🤖 智能教师</div>
+          <div class="feat"><span class="b"></span>教育 PK</div>
+        </div>
+      </div>
+
+      <!-- 数据分析 -->
+      <div class="app">
+        <div class="app-top"><span class="ic">📊</span><span><span class="nm">人工智能数据分析</span><span class="en">Chat BI</span></span></div>
+        <div class="app-body">
+          <div class="feat"><span class="b"></span>智能问数</div>
+          <div class="feat"><span class="b"></span>分析诊断</div>
+          <div class="feat"><span class="b"></span>决策中心</div>
+          <div class="feat"><span class="b"></span>数据仓库</div>
+          <div class="feat"><span class="b"></span>数据字典</div>
+          <div class="feat"><span class="b"></span>指标中心</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Layer 2: Agent 应用基础能力 -->
+  <div class="layer">
+    <span class="layer-tag">能力层 · Agent 基础能力</span>
+    <div class="layer-head"><h2>Agent 应用基础能力</h2><span>支撑全部原生应用的统一底层能力</span></div>
+    <div class="caps">
+      <div class="cap"><div class="ic">🤖</div><div class="cn">Agent</div></div>
+      <div class="cap"><div class="ic">🔀</div><div class="cn">工作流</div></div>
+      <div class="cap"><div class="ic">🔌</div><div class="cn">MCP</div></div>
+      <div class="cap"><div class="ic">📚</div><div class="cn">知识库</div></div>
+      <div class="cap"><div class="ic">🚀</div><div class="cn">应用发布</div></div>
+      <div class="cap"><div class="ic">🔗</div><div class="cn">开放 API</div></div>
+      <div class="cap"><div class="ic">🔐</div><div class="cn">权限管理</div></div>
+      <div class="cap"><div class="ic">🧩</div><div class="cn">技能中心</div></div>
+    </div>
+  </div>
+
+  <!-- Layer 3: 核心基座 -->
+  <div class="layer foundation">
+    <span class="layer-tag">核心基座 · Foundation</span>
+    <div class="layer-head"><h2>红熊 AI 自研双核心基座</h2><span>记忆 + 模型 · 驱动全部 Agent 原生应用</span></div>
+    <div class="baserow">
+      <div class="base">
+        <div class="bic">🧠</div>
+        <div>
+          <h3>红熊 AI <b>MemoryBear</b></h3>
+          <p>类人脑记忆引擎 —— 五大记忆分层 + 多引擎算法，为应用提供类人长期记忆与个性化能力。</p>
+        </div>
+      </div>
+      <div class="base">
+        <div class="bic">🧬</div>
+        <div>
+          <h3>红熊 AI <b>ModelBear</b></h3>
+          <p>记忆型原生预训练全模态大模型 —— 通用认知与自主进化底座，为应用提供理解、推理与规划能力。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    © RedBear AI · 红熊AI　|　<b>Agent 原生应用平台</b>　—　客服 · 营销 · 教育 · Chat BI
+  </div>
+
+</div>
+</body>
+</html>
